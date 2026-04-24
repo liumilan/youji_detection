@@ -239,11 +239,32 @@ def create_app() -> Flask:
     cfg = get_config()
     device = "cuda" if torch.cuda.is_available() else "cpu"
     
+    print(f"Initializing detection service on device: {device}")
+    
     detection_service = DetectionService(device=device)
     
-    default_model_type = "yolo"
-    detection_service.load_model(default_model_type, model_name="yolo_default")
-    detection_service.load_model("faster_rcnn", model_name="faster_rcnn_default")
+    print("Loading default models...")
+    
+    try:
+        default_model_type = "yolo"
+        yolo_loaded = detection_service.load_model(default_model_type, model_name="yolo_default")
+        if yolo_loaded:
+            print("  ✅ YOLO model loaded successfully")
+        else:
+            print("  ⚠️ YOLO model failed to load (may need internet for first download)")
+    except Exception as e:
+        print(f"  ⚠️ Error loading YOLO model: {e}")
+        print("  ⚠️ You can load models later via API")
+    
+    try:
+        rcnn_loaded = detection_service.load_model("faster_rcnn", model_name="faster_rcnn_default")
+        if rcnn_loaded:
+            print("  ✅ Faster R-CNN model loaded successfully")
+        else:
+            print("  ⚠️ Faster R-CNN model failed to load (may need internet for first download)")
+    except Exception as e:
+        print(f"  ⚠️ Error loading Faster R-CNN model: {e}")
+        print("  ⚠️ You can load models later via API")
     
     @app.route("/")
     def index():
@@ -367,7 +388,7 @@ def create_app() -> Flask:
         return jsonify(result)
     
     @app.route("/api/config", methods=["GET"])
-    def get_config():
+    def get_api_config():
         return jsonify({
             "dataset": {
                 "num_classes": cfg.dataset.num_classes,
