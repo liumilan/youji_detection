@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抽油机盘根管漏油检测系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #22c55e;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f1f5f9;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--dark-color) 0%, #334155 100%);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+        }
+        
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background: #eff6ff;
+        }
+        
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background: #dbeafe;
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+        }
+        
+        .image-container {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f1f5f9;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .detection-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin: 0.25rem;
+        }
+        
+        .badge-pipe_leak {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        
+        .badge-ground_leak {
+            background: #fffbeb;
+            color: #d97706;
+        }
+        
+        .badge-no_leak {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+        
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+        
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-card {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .detection-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .detection-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .detection-item:last-child {
+            border-bottom: none;
+        }
+        
+        .nav-tabs .nav-link {
+            color: #64748b;
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            background: transparent;
+        }
+        
+        .plot-container {
+            width: 100%;
+            height: 400px;
+            background: #f8fafc;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+        }
+        
+        .comparison-table th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+        
+        .model-selector {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .model-option {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .model-option:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .model-option.selected {
+            border-color: var(--primary-color);
+            background: #eff6ff;
+        }
+        
+        .model-option.selected .model-name {
+            color: var(--primary-color);
+        }
+        
+        .model-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .model-desc {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        .settings-panel {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .range-value {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        @media (max-width: 768px) {
+            .result-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .upload-area {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white" href="#">
+                <i class="bi bi-eye me-2"></i>
+                抽油机盘根管漏油检测系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <span class="nav-link text-white-50">
+                            <i class="bi bi-cpu me-1"></i>
+                            <span id="device-status">CPU</span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <ul class="nav nav-tabs mb-4" id="mainTabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#detection-tab">
+                    <i class="bi bi-search me-1"></i> 目标检测
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#comparison-tab">
+                    <i class="bi bi-bar-chart me-1"></i> 模型对比
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#metrics-tab">
+                    <i class="bi bi-graph-up me-1"></i> 性能指标
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#settings-tab">
+                    <i class="bi bi-gear me-1"></i> 设置
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="detection-tab">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-cloud-upload me-2"></i>
+                                上传图像
+                            </div>
+                            <div class="card-body">
+                                <div class="upload-area" id="uploadArea">
+                                    <div class="upload-icon">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+                                    <h5>拖拽图像到此处或点击上传</h5>
+                                    <p class="text-muted mb-0">支持 JPG, PNG, BMP 格式</p>
+                                    <input type="file" id="fileInput" accept="image/*" class="d-none">
+                                </div>
+                                
+                                <div class="mt-3">
+                                    <label class="form-label fw-semibold">选择模型</label>
+                                    <div class="model-selector">
+                                        <div class="model-option selected" data-model="yolo_default">
+                                            <div class="model-name">YOLOv11</div>
+                                            <div class="model-desc">快速检测，适合实时应用</div>
+                                        </div>
+                                        <div class="model-option" data-model="faster_rcnn_default">
+                                            <div class="model-name">Faster R-CNN</div>
+                                            <div class="model-desc">高精度检测，适合复杂场景</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="settings-panel mt-3">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label class="form-label">
+                                                置信度阈值: <span class="range-value" id="confValue">0.25</span>
+                                            </label>
+                                            <input type="range" class="form-range" id="confThreshold" 
+                                                   min="0.01" max="0.99" step="0.01" value="0.25">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">
+                                                NMS阈值: <span class="range-value" id="nmsValue">0.45</span>
+                                            </label>
+                                            <input type="range" class="form-range" id="nmsThreshold" 
+                                                   min="0.01" max="0.99" step="0.01" value="0.45">
+                                        </div>
+                                    </div>
+                                    <div class="form-check mt-2">
+                                        <input class="form-check-input" type="checkbox" id="shadowRemoval">
+                                        <label class="form-check-label" for="shadowRemoval">
+                                            <i class="bi bi-cloud-sun me-1"></i> 启用去阴影预处理
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-primary w-100 mt-3" id="detectBtn" disabled>
+                                    <i class="bi bi-play-circle me-2"></i>
+                                    开始检测
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-image me-2"></i>
+                                检测结果
+                                <span class="badge bg-secondary ms-2" id="detectionCount">0 个检测</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="loading-spinner" id="loadingSpinner">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">检测中...</span>
+                                    </div>
+                                    <p class="mt-3 text-muted">正在进行漏油检测...</p>
+                                </div>
+                                
+                                <div class="image-container" id="resultContainer">
+                                    <div class="text-center text-muted p-5">
+                                        <i class="bi bi-image display-4 mb-3"></i>
+                                        <p>上传图像并点击检测查看结果</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card" id="detectionDetails" style="display: none;">
+                            <div class="card-header">
+                                <i class="bi bi-list-check me-2"></i>
+                                检测详情
+                            </div>
+                            <div class="card-body">
+                                <div class="result-stats" id="resultStats">
+                                </div>
+                                
+                                <h6 class="fw-semibold mb-2">检测到的目标</h6>
+                                <div class="detection-list" id="detectionList">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="comparison-tab">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-arrows-angle-expand me-2"></i>
+                                模型对比
+                            </div>
+                            <div class="card-body">
+                                <div class="upload-area" id="compareUploadArea" style="padding: 1.5rem;">
+                                    <div class="upload-icon" style="font-size: 2rem; margin-bottom: 0.5rem;">
+                                        <i class="bi bi-images"></i>
+                                    </div>
+                                    <h6>上传图像用于模型对比</h6>
+                                    <input type="file" id="compareFileInput" accept="image/*" class="d-none">
+                                </div>
+                                
+                                <div class="mt-3">
+                                    <label class="form-label fw-semibold">选择要对比的模型</label>
+                                    <div class="model-selector">
+                                        <div class="model-option selected" data-model="yolo_default">
+                                            <div class="model-name">YOLOv11</div>
+                                            <div class="model-desc">快速检测</div>
+                                        </div>
+                                        <div class="model-option selected" data-model="faster_rcnn_default">
+                                            <div class="model-name">Faster R-CNN</div>
+                                            <div class="model-desc">高精度检测</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-check mt-3">
+                                    <input class="form-check-input" type="checkbox" id="compareShadowRemoval">
+                                    <label class="form-check-label" for="compareShadowRemoval">
+                                        启用去阴影预处理
+                                    </label>
+                                </div>
+                                
+                                <button class="btn btn-primary mt-3" id="compareBtn" disabled>
+                                    <i class="bi bi-bar-chart-line me-2"></i>
+                                    开始对比
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="card" id="comparisonResults" style="display: none;">
+                            <div class="card-header">
+                                <i class="bi bi-table me-2"></i>
+                                对比结果
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table comparison-table">
+                                        <thead>
+                                            <tr>
+                                                <th>模型</th>
+                                                <th>检测数量</th>
+                                                <th>推理时间 (ms)</th>
+                                                <th>管道漏油</th>
+                                                <th>地面漏油</th>
+                                                <th>阴影比例</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="comparisonTableBody">
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div class="row mt-4">
+                                    <div class="col-md-6" id="compareResult1">
+                                    </div>
+                                    <div class="col-md-6" id="compareResult2">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="metrics-tab">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-graph-up me-2"></i>
+                                PR 曲线
+                            </div>
+                            <div class="card-body">
+                                <div class="plot-container" id="prCurvePlot">
+                                    <div class="text-center">
+                                        <i class="bi bi-bar-chart display-4 mb-3"></i>
+                                        <p>PR 曲线将在训练后显示</p>
+                                        <p class="text-muted small">Precision-Recall 曲线展示不同置信度阈值下的精确率和召回率</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-graph-down me-2"></i>
+                                ROC 曲线
+                            </div>
+                            <div class="card-body">
+                                <div class="plot-container" id="rocCurvePlot">
+                                    <div class="text-center">
+                                        <i class="bi bi-diagram-3 display-4 mb-3"></i>
+                                        <p>ROC 曲线将在训练后显示</p>
+                                        <p class="text-muted small">Receiver Operating Characteristic 曲线展示模型的分类能力</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-grid-3x3 me-2"></i>
+                                混淆矩阵
+                            </div>
+                            <div class="card-body">
+                                <div class="plot-container" id="confusionMatrixPlot">
+                                    <div class="text-center">
+                                        <i class="bi bi-grid display-4 mb-3"></i>
+                                        <p>混淆矩阵将在训练后显示</p>
+                                        <p class="text-muted small">展示真实标签与预测标签的对应关系</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-graph-up-arrow me-2"></i>
+                                训练曲线
+                            </div>
+                            <div class="card-body">
+                                <div class="plot-container" id="trainingCurvePlot">
+                                    <div class="text-center">
+                                        <i class="bi bi-graph-up display-4 mb-3"></i>
+                                        <p>训练曲线将在训练后显示</p>
+                                        <p class="text-muted small">展示训练过程中的损失和指标变化</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="settings-tab">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-gear me-2"></i>
+                                模型设置
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">设备选择</label>
+                                    <select class="form-select" id="deviceSelect">
+                                        <option value="cpu">CPU</option>
+                                        <option value="cuda" selected>GPU (CUDA)</option>
+                                    </select>
+                                    <div class="form-text text-muted">选择用于推理的计算设备</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">图像尺寸</label>
+                                    <select class="form-select" id="imageSizeSelect">
+                                        <option value="416">416 x 416</option>
+                                        <option value="512">512 x 512</option>
+                                        <option value="640" selected>640 x 640</option>
+                                        <option value="1280">1280 x 1280</option>
+                                    </select>
+                                    <div class="form-text text-muted">更大的尺寸可能提高精度，但会增加推理时间</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">类别配置</label>
+                                    <div class="settings-panel">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span>无漏油 (no_leak)</span>
+                                            <span class="badge bg-success">ID: 0</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span>管道漏油 (pipe_leak)</span>
+                                            <span class="badge bg-danger">ID: 1</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span>地面漏油 (ground_leak)</span>
+                                            <span class="badge bg-warning">ID: 2</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-cloud-sun me-2"></i>
+                                去阴影设置
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">去阴影方法</label>
+                                    <select class="form-select" id="shadowMethodSelect">
+                                        <option value="simple" selected>简单方法 (光照校正)</option>
+                                        <option value="dsc_net">DSC-Net (深度学习)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        阴影检测阈值: <span class="range-value" id="shadowThreshValue">0.3</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="shadowThreshold" 
+                                           min="0.1" max="0.9" step="0.05" value="0.3">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-info-circle me-2"></i>
+                                系统信息
+                            </div>
+                            <div class="card-body">
+                                <div class="settings-panel">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">项目名称</small>
+                                            <strong>抽油机漏油检测系统</strong>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">版本</small>
+                                            <strong>1.0.0</strong>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">支持模型</small>
+                                            <strong>YOLOv11, Faster R-CNN</strong>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">去阴影</small>
+                                            <strong>DSC-Net, 简单方法</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const API_BASE = '';
+        
+        let currentImage = null;
+        let currentCompareImage = null;
+        let selectedModels = ['yolo_default'];
+        let compareSelectedModels = ['yolo_default', 'faster_rcnn_default'];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            checkDevice();
+            setupEventListeners();
+            updateRangeValues();
+        });
+        
+        async function checkDevice() {
+            try {
+                const response = await fetch(`${API_BASE}/api/health`);
+                const data = await response.json();
+                document.getElementById('device-status').textContent = data.device.toUpperCase();
+            } catch (error) {
+                console.error('Failed to check device:', error);
+            }
+        }
+        
+        function setupEventListeners() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileSelect(files[0]);
+                }
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+            
+            const compareUploadArea = document.getElementById('compareUploadArea');
+            const compareFileInput = document.getElementById('compareFileInput');
+            
+            compareUploadArea.addEventListener('click', () => compareFileInput.click());
+            
+            compareUploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                compareUploadArea.classList.add('dragover');
+            });
+            
+            compareUploadArea.addEventListener('dragleave', () => {
+                compareUploadArea.classList.remove('dragover');
+            });
+            
+            compareUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                compareUploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleCompareFileSelect(files[0]);
+                }
+            });
+            
+            compareFileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleCompareFileSelect(e.target.files[0]);
+                }
+            });
+            
+            document.querySelectorAll('#detection-tab .model-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('#detection-tab .model-option').forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedModels = [this.dataset.model];
+                });
+            });
+            
+            document.querySelectorAll('#comparison-tab .model-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    this.classList.toggle('selected');
+                    updateCompareSelectedModels();
+                });
+            });
+            
+            document.getElementById('detectBtn').addEventListener('click', runDetection);
+            document.getElementById('compareBtn').addEventListener('click', runComparison);
+            
+            document.getElementById('confThreshold').addEventListener('input', updateRangeValues);
+            document.getElementById('nmsThreshold').addEventListener('input', updateRangeValues);
+            document.getElementById('shadowThreshold').addEventListener('input', updateRangeValues);
+        }
+        
+        function updateRangeValues() {
+            const confThresh = document.getElementById('confThreshold');
+            const nmsThresh = document.getElementById('nmsThreshold');
+            const shadowThresh = document.getElementById('shadowThreshold');
+            
+            if (confThresh) {
+                document.getElementById('confValue').textContent = parseFloat(confThresh.value).toFixed(2);
+            }
+            if (nmsThresh) {
+                document.getElementById('nmsValue').textContent = parseFloat(nmsThresh.value).toFixed(2);
+            }
+            if (shadowThresh) {
+                document.getElementById('shadowThreshValue').textContent = parseFloat(shadowThresh.value).toFixed(2);
+            }
+        }
+        
+        function updateCompareSelectedModels() {
+            compareSelectedModels = [];
+            document.querySelectorAll('#comparison-tab .model-option.selected').forEach(option => {
+                compareSelectedModels.push(option.dataset.model);
+            });
+            
+            const compareBtn = document.getElementById('compareBtn');
+            compareBtn.disabled = compareSelectedModels.length < 1 || !currentCompareImage;
+        }
+        
+        function handleFileSelect(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('请选择图像文件');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentImage = e.target.result;
+                displayUploadedImage(currentImage, 'resultContainer');
+                document.getElementById('detectBtn').disabled = false;
+                
+                document.getElementById('detectionDetails').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function handleCompareFileSelect(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('请选择图像文件');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentCompareImage = e.target.result;
+                updateCompareSelectedModels();
+                
+                document.getElementById('comparisonResults').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function displayUploadedImage(imageData, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<img src="${imageData}" class="img-fluid" alt="Uploaded image">`;
+        }
+        
+        async function runDetection() {
+            if (!currentImage) {
+                alert('请先上传图像');
+                return;
+            }
+            
+            const modelName = document.querySelector('#detection-tab .model-option.selected').dataset.model;
+            const confThreshold = parseFloat(document.getElementById('confThreshold').value);
+            const nmsThreshold = parseFloat(document.getElementById('nmsThreshold').value);
+            const useShadowRemoval = document.getElementById('shadowRemoval').checked;
+            
+            showLoading();
+            
+            try {
+                const formData = new FormData();
+                
+                const base64Data = currentImage.split(',')[1];
+                const byteCharacters = atob(base64Data);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], {type: 'image/jpeg'});
+                formData.append('image', blob, 'image.jpg');
+                
+                formData.append('model_name', modelName);
+                formData.append('confidence_threshold', confThreshold);
+                formData.append('nms_threshold', nmsThreshold);
+                formData.append('use_shadow_removal', useShadowRemoval);
+                
+                const response = await fetch(`${API_BASE}/api/detect`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+                
+                displayDetectionResult(result);
+                
+            } catch (error) {
+                console.error('Detection error:', error);
+                alert('检测失败: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        async function runComparison() {
+            if (!currentCompareImage || compareSelectedModels.length < 1) {
+                alert('请上传图像并选择至少一个模型');
+                return;
+            }
+            
+            const useShadowRemoval = document.getElementById('compareShadowRemoval').checked;
+            
+            try {
+                const formData = new FormData();
+                
+                const base64Data = currentCompareImage.split(',')[1];
+                const byteCharacters = atob(base64Data);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], {type: 'image/jpeg'});
+                formData.append('image', blob, 'image.jpg');
+                
+                compareSelectedModels.forEach((model, index) => {
+                    formData.append(`model_names[${index}]`, model);
+                });
+                formData.append('use_shadow_removal', useShadowRemoval);
+                
+                const response = await fetch(`${API_BASE}/api/compare`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+                
+                displayComparisonResult(result);
+                
+            } catch (error) {
+                console.error('Comparison error:', error);
+                alert('对比失败: ' + error.message);
+            }
+        }
+        
+        function displayDetectionResult(result) {
+            const container = document.getElementById('resultContainer');
+            
+            if (result.annotated_image) {
+                container.innerHTML = `<img src="data:image/jpeg;base64,${result.annotated_image}" class="img-fluid" alt="Detection result">`;
+            }
+            
+            document.getElementById('detectionCount').textContent = `${result.num_detections} 个检测`;
+            
+            const resultStats = document.getElementById('resultStats');
+            let pipeLeakCount = 0;
+            let groundLeakCount = 0;
+            
+            result.detections.forEach(det => {
+                if (det.class_name === 'pipe_leak') pipeLeakCount++;
+                if (det.class_name === 'ground_leak') groundLeakCount++;
+            });
+            
+            resultStats.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${result.num_detections}</div>
+                    <div class="stat-label">总检测数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value text-danger">${pipeLeakCount}</div>
+                    <div class="stat-label">管道漏油</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value text-warning">${groundLeakCount}</div>
+                    <div class="stat-label">地面漏油</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${result.inference_time_ms.toFixed(1)}</div>
+                    <div class="stat-label">推理时间 (ms)</div>
+                </div>
+            `;
+            
+            const detectionList = document.getElementById('detectionList');
+            if (result.detections.length === 0) {
+                detectionList.innerHTML = '<div class="text-center text-muted py-3">未检测到漏油</div>';
+            } else {
+                detectionList.innerHTML = result.detections.map((det, index) => {
+                    const badgeClass = det.class_name === 'pipe_leak' ? 'badge-pipe_leak' : 
+                                      det.class_name === 'ground_leak' ? 'badge-ground_leak' : 'badge-no_leak';
+                    return `
+                        <div class="detection-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="detection-badge ${badgeClass}">
+                                        ${det.class_name}
+                                    </span>
+                                    <div class="small text-muted mt-1">
+                                        置信度: ${(det.confidence * 100).toFixed(1)}%
+                                    </div>
+                                </div>
+                                <div class="text-end small text-muted">
+                                    #${index + 1}
+                                </div>
+                            </div>
+                            <div class="small text-muted mt-1">
+                                位置: (${det.bbox[0].toFixed(0)}, ${det.bbox[1].toFixed(0)}) - (${det.bbox[2].toFixed(0)}, ${det.bbox[3].toFixed(0)})
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            document.getElementById('detectionDetails').style.display = 'block';
+        }
+        
+        function displayComparisonResult(result) {
+            const tableBody = document.getElementById('comparisonTableBody');
+            const results = result.results;
+            
+            let tableHtml = '';
+            
+            for (const [modelName, detResult] of Object.entries(results)) {
+                let pipeLeakCount = 0;
+                let groundLeakCount = 0;
+                
+                if (detResult.detections) {
+                    detResult.detections.forEach(det => {
+                        if (det.class_name === 'pipe_leak') pipeLeakCount++;
+                        if (det.class_name === 'ground_leak') groundLeakCount++;
+                    });
+                }
+                
+                const shadowPercent = detResult.shadow_info?.shadow_percentage || 0;
+                
+                tableHtml += `
+                    <tr>
+                        <td><strong>${modelName}</strong></td>
+                        <td>${detResult.num_detections || 0}</td>
+                        <td>${detResult.inference_time_ms?.toFixed(1) || '-'} ms</td>
+                        <td><span class="text-danger">${pipeLeakCount}</span></td>
+                        <td><span class="text-warning">${groundLeakCount}</span></td>
+                        <td>${(shadowPercent * 100).toFixed(1)}%</td>
+                    </tr>
+                `;
+            }
+            
+            tableBody.innerHTML = tableHtml;
+            
+            const modelNames = Object.keys(results);
+            if (modelNames.length >= 1) {
+                const result1 = document.getElementById('compareResult1');
+                const det1 = results[modelNames[0]];
+                result1.innerHTML = `
+                    <div class="card">
+                        <div class="card-header py-2">
+                            <strong>${modelNames[0]}</strong>
+                            <span class="badge bg-secondary ms-2">${det1.num_detections || 0} 个检测</span>
+                        </div>
+                        <div class="card-body p-2">
+                            ${det1.annotated_image ? `<img src="data:image/jpeg;base64,${det1.annotated_image}" class="img-fluid">` : '<p class="text-center text-muted">无结果</p>'}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (modelNames.length >= 2) {
+                const result2 = document.getElementById('compareResult2');
+                const det2 = results[modelNames[1]];
+                result2.innerHTML = `
+                    <div class="card">
+                        <div class="card-header py-2">
+                            <strong>${modelNames[1]}</strong>
+                            <span class="badge bg-secondary ms-2">${det2.num_detections || 0} 个检测</span>
+                        </div>
+                        <div class="card-body p-2">
+                            ${det2.annotated_image ? `<img src="data:image/jpeg;base64,${det2.annotated_image}" class="img-fluid">` : '<p class="text-center text-muted">无结果</p>'}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('comparisonResults').style.display = 'block';
+        }
+        
+        function showLoading() {
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('resultContainer').style.display = 'none';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
