@@ -24,7 +24,7 @@ class DatasetConfig:
     test_dir: str = "data/dataset/test"
     
     synthetic_data: Dict[str, Any] = field(default_factory=lambda: {
-        "num_images": 1000,
+        "num_images": 200,
         "background_variations": 50,
         "leak_types": ["pipe", "ground"],
         "augmentations": True
@@ -46,10 +46,10 @@ class ModelConfig:
 
 @dataclass
 class TrainingConfig:
-    epochs: int = 100
+    epochs: int = 1
     learning_rate: float = 1e-4
     weight_decay: float = 1e-4
-    warmup_epochs: int = 3
+    warmup_epochs: int = 0
     
     optimizer: str = "AdamW"
     scheduler: str = "cosine"

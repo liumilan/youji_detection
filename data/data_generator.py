@@ -426,7 +426,7 @@ class SyntheticOilLeakGenerator:
             json.dump(dataset_info, f, indent=2)
         
         print(f"Dataset generated at: {self.output_dir}")
-        print(f"Images: {len(self.image_files)}")
+        print(f"Images: {self.num_images}")
         print(f"Annotations: {len(annotations)}")
         
         return annotations
